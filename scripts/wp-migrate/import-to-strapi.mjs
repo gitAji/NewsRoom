@@ -273,6 +273,8 @@ async function importArticles(catMap, authorMap) {
         isFeatured: kind === 'legacy' ? p.isFeatured : slugs.includes('featured-post'),
         isBreaking: false,
         language: kind === 'legacy' ? p.language : 'ta',
+        origin: 'import',
+        reviewStatus: p.status === 'publish' ? 'approved' : 'writing',
         seo: kind === 'legacy' && p.keywords ? { keywords: p.keywords.slice(0, 250) } : undefined,
       };
       // WP slugs are often URL-encoded Tamil or just the id; let Strapi generate a clean one when that's the case.

@@ -1,19 +1,6 @@
 import type { Core } from '@strapi/strapi';
-
-const ARTICLE = 'api::article.article';
-
-/** ASCII slug; Tamil-only titles produce an empty string, so callers fall back to `news-<id>`. */
-const slugify = (text: string) =>
-  (text || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[æ]/g, 'ae')
-    .replace(/[ø]/g, 'o')
-    .replace(/[å]/g, 'a')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80);
+import { registerNewsroomPipeline } from './newsroom/pipeline';
+import { setupNewsroomAdmin } from './newsroom/admin-setup';
 
 /** Content the public website is allowed to read. */
 const PUBLIC_READ = [
@@ -55,28 +42,11 @@ async function grantPublicPermissions(strapi: Core.Strapi) {
 
 export default {
   register({ strapi }: { strapi: Core.Strapi }) {
-    // Give every new article a stable, short numeric id used in website URLs (/news/1234).
-    // Old WordPress posts keep their original WP id so existing links keep working.
-    strapi.documents.use(async (ctx, next) => {
-      if (ctx.uid === ARTICLE && ctx.action === 'create') {
-        const data = (ctx.params as any).data ?? {};
-        if (!data.newsId) {
-          const row = await strapi.db.connection('articles').max('news_id as max').first();
-          data.newsId = Math.max(Number(row?.max ?? 0), 2000) + 1;
-        }
-        if (!data.publishedDate) data.publishedDate = new Date().toISOString();
-        if (!data.slug) {
-          // newsId suffix keeps slugs unique (Tamil titles often slugify to just numbers like "2026").
-          const base = slugify(data.title);
-          data.slug = /[a-z]{3}/.test(base) ? `${base.slice(0, 70)}-${data.newsId}` : `news-${data.newsId}`;
-        }
-        (ctx.params as any).data = data;
-      }
-      return next();
-    });
+    registerNewsroomPipeline(strapi);
   },
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
     await grantPublicPermissions(strapi);
+    await setupNewsroomAdmin(strapi);
   },
 };

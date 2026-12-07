@@ -26,3 +26,21 @@ Cloudinary uploads when `CLOUDINARY_*` env vars are set, branded admin (`src/adm
 3. In the admin: Settings → API Tokens → create a **Full access** token.
 4. `STRAPI_URL=https://newsroom-94y7.onrender.com STRAPI_TOKEN=... node scripts/wp-migrate/import-to-strapi.mjs [--uploads-dir /path/to/wp-content/uploads]`
    Safe to re-run (skips articles whose `newsId` exists). Images that can't be found are listed in `scripts/wp-migrate/out/missing-images.json`.
+
+## Newsroom workflow
+| Role | Can do |
+|---|---|
+| **Reporter** (Strapi "Author") | Write and edit own news, upload photos, set Review status to *In review*. Cannot publish or approve. |
+| **Editor** | See all news, edit, approve, publish/unpublish. |
+| **Super Admin** | Everything + settings and users. Invite staff in *Settings → Users*. |
+
+1. **Write news** (Newsroom → News Article → Create): headline, summary, story (CKEditor), main photo, sections, tags.
+2. Every **save** runs the plagiarism check (`src/services/plagiarism.ts`): the text is compared with all published news and with the *Source link*. Result shows in the **Newsroom check** panel.
+3. **Publish** is blocked when
+   - the article was written by **AI / agency** (`origin`) and *Review status* is not **Approved** (AI copy always arrives as a draft "In review"), or
+   - plagiarism ≥ `PLAGIARISM_FAIL` % (default 50). Editors can override by starting *Editor notes* with `OVERRIDE: <reason>`.
+4. Home dashboard: **Waiting for review** and **Today's news** widgets. The news list is sorted by news date, newest first.
+
+Env: `PLAGIARISM_WARN` (25), `PLAGIARISM_FAIL` (50), optional `PLAGIARISM_API_URL` / `PLAGIARISM_API_KEY` for an external checker
+(receives `POST { title, text, sourceUrl }`, returns `{ score, matches: [{ url, title, score }] }`).
+AI tools: `POST /api/articles` with `"origin": "ai"` and a token **without** publish rights.

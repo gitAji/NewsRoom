@@ -21,7 +21,12 @@
       "targetField": "title"
     },
     "description": {
-      "type": "richtext"
+      "type": "customField",
+      "customField": "plugin::ckeditor.CKEditor",
+      "options": {
+        "preset": "standard",
+        "licenseKey": "GPL"
+      }
     },
     "startDate": {
       "type": "datetime",

@@ -571,7 +571,14 @@ export interface ApiArticleArticle extends Struct.CollectionTypeSchema {
       'manyToMany',
       'api::category.category'
     >;
-    content: Schema.Attribute.RichText;
+    content: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor.CKEditor',
+        {
+          licenseKey: 'GPL';
+          preset: 'rich';
+        }
+      >;
     cover: Schema.Attribute.Media<'images'>;
     coverCaption: Schema.Attribute.String;
     coverUrl: Schema.Attribute.String;
@@ -599,14 +606,43 @@ export interface ApiArticleArticle extends Struct.CollectionTypeSchema {
         },
         number
       >;
+    origin: Schema.Attribute.Enumeration<['human', 'ai', 'agency', 'import']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'human'>;
+    plagiarismCheckedAt: Schema.Attribute.DateTime & Schema.Attribute.Private;
+    plagiarismReport: Schema.Attribute.JSON & Schema.Attribute.Private;
+    plagiarismScore: Schema.Attribute.Decimal &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 100;
+          min: 0;
+        },
+        number
+      >;
+    plagiarismStatus: Schema.Attribute.Enumeration<
+      ['not_checked', 'passed', 'warning', 'failed']
+    > &
+      Schema.Attribute.Private &
+      Schema.Attribute.DefaultTo<'not_checked'>;
     publishedAt: Schema.Attribute.DateTime;
     publishedDate: Schema.Attribute.DateTime;
+    reviewNotes: Schema.Attribute.Text & Schema.Attribute.Private;
+    reviewStatus: Schema.Attribute.Enumeration<
+      ['writing', 'in_review', 'approved', 'changes_requested']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'writing'>;
     seo: Schema.Attribute.Component<'shared.seo', false>;
     slug: Schema.Attribute.UID<'title'>;
     sourceName: Schema.Attribute.String;
     sourceUrl: Schema.Attribute.String;
     tags: Schema.Attribute.Relation<'manyToMany', 'api::tag.tag'>;
-    title: Schema.Attribute.String & Schema.Attribute.Required;
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 250;
+      }>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -764,7 +800,14 @@ export interface ApiEventEvent extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    description: Schema.Attribute.RichText;
+    description: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor.CKEditor',
+        {
+          licenseKey: 'GPL';
+          preset: 'standard';
+        }
+      >;
     endDate: Schema.Attribute.DateTime;
     isFeatured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
@@ -846,7 +889,14 @@ export interface ApiListingListing extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    description: Schema.Attribute.RichText;
+    description: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor.CKEditor',
+        {
+          licenseKey: 'GPL';
+          preset: 'standard';
+        }
+      >;
     email: Schema.Attribute.Email;
     image: Schema.Attribute.Media<'images'>;
     isVerified: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
@@ -880,7 +930,14 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    content: Schema.Attribute.RichText;
+    content: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor.CKEditor',
+        {
+          licenseKey: 'GPL';
+          preset: 'standard';
+        }
+      >;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

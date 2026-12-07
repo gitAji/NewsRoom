@@ -14,7 +14,8 @@
   "attributes": {
     "title": {
       "type": "string",
-      "required": true
+      "required": true,
+      "maxLength": 250
     },
     "slug": {
       "type": "uid",
@@ -29,7 +30,12 @@
       "type": "text"
     },
     "content": {
-      "type": "richtext"
+      "type": "customField",
+      "customField": "plugin::ckeditor.CKEditor",
+      "options": {
+        "preset": "rich",
+        "licenseKey": "GPL"
+      }
     },
     "cover": {
       "type": "media",
@@ -109,6 +115,57 @@
       "type": "component",
       "repeatable": false,
       "component": "shared.seo"
+    },
+    "origin": {
+      "type": "enumeration",
+      "enum": [
+        "human",
+        "ai",
+        "agency",
+        "import"
+      ],
+      "default": "human",
+      "required": true
+    },
+    "reviewStatus": {
+      "type": "enumeration",
+      "enum": [
+        "writing",
+        "in_review",
+        "approved",
+        "changes_requested"
+      ],
+      "default": "writing",
+      "required": true
+    },
+    "reviewNotes": {
+      "type": "text",
+      "private": true
+    },
+    "plagiarismStatus": {
+      "type": "enumeration",
+      "enum": [
+        "not_checked",
+        "passed",
+        "warning",
+        "failed"
+      ],
+      "default": "not_checked",
+      "private": true
+    },
+    "plagiarismScore": {
+      "type": "decimal",
+      "min": 0,
+      "max": 100,
+      "private": true
+    },
+    "plagiarismReport": {
+      "type": "json",
+      "private": true
+    },
+    "plagiarismCheckedAt": {
+      "type": "datetime",
+      "private": true
     }
   }
 }

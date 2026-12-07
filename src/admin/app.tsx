@@ -1,5 +1,7 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
 import logo from './extensions/logo.png';
+import { NewsroomPanel } from './newsroom/NewsroomPanel';
+import { Eye, Calendar } from '@strapi/icons';
 
 // Norge Tamil brand palette (matches the website's tailwind "brand-blue")
 const brand = {
@@ -43,9 +45,38 @@ export default {
         'app.components.HomePage.welcome.again': 'Welcome back 👋',
         'app.components.HomePage.welcomeBlock.content':
           'Write news under Content Manager → News Article. Use Breaking / Featured toggles to place stories on the front page.',
-        'content-manager.plugin.name': 'Content',
+        'content-manager.plugin.name': 'Newsroom',
       },
     },
   },
-  bootstrap(_app: StrapiApp) {},
+  register(app: StrapiApp) {
+    // Dashboard (Home) widgets for the newsroom
+    (app as any).widgets?.register([
+      {
+        id: 'review-queue',
+        icon: Eye,
+        title: { id: 'newsroom.widget.review', defaultMessage: 'Waiting for review' },
+        component: async () => (await import('./newsroom/widgets')).ReviewQueueWidget,
+        link: {
+          label: { id: 'newsroom.widget.review.link', defaultMessage: 'All drafts in review' },
+          href: '/content-manager/collection-types/api::article.article?filters[$and][0][reviewStatus][$eq]=in_review&sort=updatedAt:DESC',
+        },
+      },
+      {
+        id: 'today',
+        icon: Calendar,
+        title: { id: 'newsroom.widget.today', defaultMessage: "Today's news" },
+        component: async () => (await import('./newsroom/widgets')).TodayWidget,
+        link: {
+          label: { id: 'newsroom.widget.today.link', defaultMessage: 'All news by date' },
+          href: '/content-manager/collection-types/api::article.article?sort=publishedDate:DESC',
+        },
+      },
+    ]);
+  },
+
+  bootstrap(app: StrapiApp) {
+    // "Newsroom check" panel next to every News Article (review state + plagiarism result)
+    (app.getPlugin('content-manager') as any).apis.addEditViewSidePanel([NewsroomPanel]);
+  },
 };
