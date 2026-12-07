@@ -12,11 +12,11 @@ Frontend: `../norge-tamil-main` (Next.js) reads from this API via `NEXT_PUBLIC_S
 | **Site Settings** (single) | logo, tagline, ticker, contact details, social links, home categories |
 
 Extras: `POST /api/articles/view/:newsId` (view counter), auto `newsId` + slug on create, public read permissions set on boot,
-Cloudinary uploads when `CLOUDINARY_*` env vars are set, branded admin (`src/admin/app.tsx`).
+uploaded images stored in the Neon database (`providers/strapi-provider-upload-neon`, served at `/media/<file>`), branded admin (`src/admin/app.tsx`).
 
 ## Render env vars
 `DATABASE_CLIENT=postgres`, `DATABASE_URL`, `DATABASE_SSL=true`, the secrets in `.env.example`, plus
-`CLOUDINARY_NAME`, `CLOUDINARY_KEY`, `CLOUDINARY_SECRET` (Render's free disk is wiped on every deploy — without these, uploaded images disappear),
+optional `UPLOAD_PROVIDER` (`neon` default; `cloudinary` with `CLOUDINARY_NAME`/`_KEY`/`_SECRET`; `local` for dev only — Render's free disk is wiped on every restart),
 `CORS_ORIGINS=https://norgetamil.com,https://www.norgetamil.com`.
 
 ## Migrating the old WordPress site

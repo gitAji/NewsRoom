@@ -36,6 +36,8 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Middlewar
   'strapi::body',
   'strapi::session',
   'strapi::favicon',
+  // Images stored in the Neon database (see providers/strapi-provider-upload-neon)
+  'global::neon-media',
   'strapi::public',
 ];
 

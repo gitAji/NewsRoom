@@ -50,9 +50,10 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
   },
   upload: {
     config: {
-      // Render's free plan has no persistent disk, so uploads must live in Cloudinary in production.
-      // Set CLOUDINARY_NAME / CLOUDINARY_KEY / CLOUDINARY_SECRET to enable it; otherwise files go to public/uploads.
-      ...(env('CLOUDINARY_NAME')
+      // Render's free plan has no persistent disk, so uploads are stored in the database (Neon).
+      // UPLOAD_PROVIDER=cloudinary (+ CLOUDINARY_NAME / _KEY / _SECRET) switches to Cloudinary,
+      // UPLOAD_PROVIDER=local keeps files in public/uploads (local development only).
+      ...(env('UPLOAD_PROVIDER', 'neon') === 'cloudinary'
         ? {
             provider: 'cloudinary',
             providerOptions: {
@@ -62,7 +63,9 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
             },
             actionOptions: { upload: { folder: env('CLOUDINARY_FOLDER', 'norgetamil') }, uploadStream: { folder: env('CLOUDINARY_FOLDER', 'norgetamil') }, delete: {} },
           }
-        : {}),
+        : env('UPLOAD_PROVIDER', 'neon') === 'neon'
+          ? { provider: 'strapi-provider-upload-neon' }
+          : {}),
       sizeLimit: 20 * 1024 * 1024,
       security: {
         allowedTypes: allowedMediaTypes,

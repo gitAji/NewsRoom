@@ -1,0 +1,8 @@
+{
+  "name": "strapi-provider-upload-neon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stores Strapi uploads inside the Postgres (Neon) database, served at /media/<file>",
+  "main": "index.js",
+  "license": "MIT"
+}
