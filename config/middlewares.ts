@@ -1,10 +1,33 @@
 import type { Core } from '@strapi/strapi';
 
-const config: Core.Config.Middlewares = [
+const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Middlewares => [
   'strapi::logger',
   'strapi::errors',
-  'strapi::security',
-  'strapi::cors',
+  {
+    name: 'strapi::security',
+    config: {
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          'connect-src': ["'self'", 'https:'],
+          'img-src': ["'self'", 'data:', 'blob:', 'res.cloudinary.com', 'img.youtube.com', 'i.ytimg.com'],
+          'media-src': ["'self'", 'data:', 'blob:', 'res.cloudinary.com'],
+          upgradeInsecureRequests: null,
+        },
+      },
+    },
+  },
+  {
+    name: 'strapi::cors',
+    config: {
+      // Comma-separated list of website origins allowed to call the API from the browser.
+      origin: env.array('CORS_ORIGINS', [
+        'http://localhost:3000',
+        'https://norgetamil.com',
+        'https://www.norgetamil.com',
+      ]),
+    },
+  },
   'strapi::poweredBy',
   'strapi::query',
   'strapi::body',

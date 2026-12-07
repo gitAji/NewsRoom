@@ -5,7 +5,7 @@
     "singularName": "author",
     "pluralName": "authors",
     "displayName": "Author",
-    "description": "Create authors for your content"
+    "description": "Reporters and writers"
   },
   "options": {
     "draftAndPublish": false
@@ -13,16 +13,31 @@
   "pluginOptions": {},
   "attributes": {
     "name": {
-      "type": "string"
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name"
+    },
+    "bio": {
+      "type": "text"
     },
     "avatar": {
       "type": "media",
       "multiple": false,
       "required": false,
-      "allowedTypes": ["images", "files", "videos"]
+      "allowedTypes": [
+        "images"
+      ]
     },
     "email": {
-      "type": "string"
+      "type": "email",
+      "private": true
+    },
+    "legacyId": {
+      "type": "string",
+      "unique": true
     },
     "articles": {
       "type": "relation",

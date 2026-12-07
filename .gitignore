@@ -1,1 +1,18 @@
 node_modules
+.env
+.env.*
+!.env.example
+.tmp
+dist
+build
+.strapi
+.strapi-updater.json
+.DS_Store
+public/uploads/*
+!public/uploads/.gitkeep
+# WordPress dump + parsed export contain personal data (user e-mails, password hashes)
+data/wp-dump/
+scripts/wp-migrate/out/
+*.sql
+__pycache__/
+.claude/launch.json

@@ -1,64 +1,28 @@
-# 🚀 Getting started with Strapi
+# Norge Tamil Newsroom (Strapi 5)
 
-Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
+Headless CMS for norgetamil.com. Deployed on Render: https://newsroom-94y7.onrender.com/admin
+Frontend: `../norge-tamil-main` (Next.js) reads from this API via `NEXT_PUBLIC_STRAPI_URL`.
 
-### `develop`
+## Content types
+| Type | Purpose |
+|---|---|
+| **News Article** | title, slug, `newsId` (number used in `/news/<id>` URLs — old WP ids kept), excerpt, content (HTML/markdown), cover, videoUrl, categories, tags, author, publishedDate, isFeatured / isBreaking / isSpecial, views, language, source, SEO |
+| **Category** | name, nameTamil, slug, colour, sortOrder, showInMenu, parent/children |
+| Tag, Author, Event, Directory Listing, Page, Advertisement, Contact Message | |
+| **Site Settings** (single) | logo, tagline, ticker, contact details, social links, home categories |
 
-Start your Strapi application with autoReload enabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-develop)
+Extras: `POST /api/articles/view/:newsId` (view counter), auto `newsId` + slug on create, public read permissions set on boot,
+Cloudinary uploads when `CLOUDINARY_*` env vars are set, branded admin (`src/admin/app.tsx`).
 
-```
-npm run develop
-# or
-yarn develop
-```
+## Render env vars
+`DATABASE_CLIENT=postgres`, `DATABASE_URL`, `DATABASE_SSL=true`, the secrets in `.env.example`, plus
+`CLOUDINARY_NAME`, `CLOUDINARY_KEY`, `CLOUDINARY_SECRET` (Render's free disk is wiped on every deploy — without these, uploaded images disappear),
+`CORS_ORIGINS=https://norgetamil.com,https://www.norgetamil.com`.
 
-### `start`
-
-Start your Strapi application with autoReload disabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-start)
-
-```
-npm run start
-# or
-yarn start
-```
-
-### `build`
-
-Build your admin panel. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-build)
-
-```
-npm run build
-# or
-yarn build
-```
-
-## ⚙️ Deployment
-
-Strapi gives you many possible deployment options for your project including [Strapi Cloud](https://cloud.strapi.io). Browse the [deployment section of the documentation](https://docs.strapi.io/dev-docs/deployment) to find the best solution for your use case.
-
-```
-yarn strapi deploy
-```
-
-## 📚 Learn more
-
-- [Resource center](https://strapi.io/resource-center) - Strapi resource center.
-- [Strapi documentation](https://docs.strapi.io) - Official Strapi documentation.
-- [Strapi tutorials](https://strapi.io/tutorials) - List of tutorials made by the core team and the community.
-- [Strapi blog](https://strapi.io/blog) - Official Strapi blog containing articles made by the Strapi team and the community.
-- [Changelog](https://strapi.io/changelog) - Find out about the Strapi product updates, new features and general improvements.
-
-Feel free to check out the [Strapi GitHub repository](https://github.com/strapi/strapi). Your feedback and contributions are welcome!
-
-## ✨ Community
-
-- [Discord](https://discord.strapi.io) - Come chat with the Strapi community including the core team.
-- [Forum](https://forum.strapi.io/) - Place to discuss, ask questions and find answers, show your Strapi project and get feedback or just talk with other Community members.
-- [Awesome Strapi](https://github.com/strapi/awesome-strapi) - A curated list of awesome things related to Strapi.
-
----
-
-<sub>🤫 Psst! [Strapi is hiring](https://strapi.io/careers).</sub>
-
-# NewsRoom
-News
+## Migrating the old WordPress site
+1. Put the phpMyAdmin dump at `data/wp-dump/norgetamil_com.sql` (git-ignored).
+2. `python3 -I scripts/wp-migrate/parse_wp_sql.py data/wp-dump/norgetamil_com.sql scripts/wp-migrate/out`
+   → 415 WP posts (156 published, 259 drafts) + 140 older 2019–2021 posts, 12+ categories, authors.
+3. In the admin: Settings → API Tokens → create a **Full access** token.
+4. `STRAPI_URL=https://newsroom-94y7.onrender.com STRAPI_TOKEN=... node scripts/wp-migrate/import-to-strapi.mjs [--uploads-dir /path/to/wp-content/uploads]`
+   Safe to re-run (skips articles whose `newsId` exists). Images that can't be found are listed in `scripts/wp-migrate/out/missing-images.json`.
