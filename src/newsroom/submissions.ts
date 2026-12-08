@@ -61,7 +61,8 @@ const slugify = (text: string) =>
 /** Plain text from the public → safe paragraphs. */
 const textToHtml = (s: string) =>
   s
-    .split(/\n{2,}/)
+    .replace(/\r\n?/g, '\n') // browsers send form text with Windows line endings
+    .split(/\n\s*\n/)
     .map((p) => `<p>${escapeHtml(p.trim()).replace(/\n/g, '<br>')}</p>`)
     .filter((p) => p !== '<p></p>')
     .join('');
