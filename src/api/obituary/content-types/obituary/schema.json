@@ -1,0 +1,46 @@
+{
+  "kind": "collectionType",
+  "collectionName": "obituaries",
+  "info": {
+    "singularName": "obituary",
+    "pluralName": "obituaries",
+    "displayName": "Funeral Notice",
+    "description": "Death notices, remembrances and thank-you notices (மரண அறிவித்தல்)"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "fullName": { "type": "string", "required": true, "maxLength": 200 },
+    "nameTamil": { "type": "string", "maxLength": 200 },
+    "slug": { "type": "uid", "targetField": "fullName" },
+    "noticeType": {
+      "type": "enumeration",
+      "enum": ["death_notice", "remembrance", "anniversary", "thanks"],
+      "default": "death_notice",
+      "required": true
+    },
+    "photo": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "photoUrl": { "type": "string" },
+    "birthDate": { "type": "date" },
+    "deathDate": { "type": "date" },
+    "birthPlace": { "type": "string" },
+    "residence": { "type": "string" },
+    "message": {
+      "type": "customField",
+      "customField": "plugin::ckeditor.CKEditor",
+      "options": { "preset": "standard", "licenseKey": "GPL" }
+    },
+    "funeralDate": { "type": "datetime" },
+    "funeralVenue": { "type": "string" },
+    "funeralAddress": { "type": "string" },
+    "livestreamUrl": { "type": "string" },
+    "familyContacts": { "type": "component", "repeatable": true, "component": "obituary.contact" },
+    "isFeatured": { "type": "boolean", "default": false },
+    "views": { "type": "integer", "default": 0 },
+    "submitterName": { "type": "string", "private": true },
+    "submitterEmail": { "type": "email", "private": true },
+    "submitterPhone": { "type": "string", "private": true }
+  }
+}

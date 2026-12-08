@@ -12,6 +12,7 @@ const PUBLIC_READ = [
   'api::listing.listing',
   'api::page.page',
   'api::ad.ad',
+  'api::obituary.obituary',
 ];
 const PUBLIC_SINGLE = ['api::global.global', 'api::about.about'];
 
@@ -26,6 +27,10 @@ async function grantPublicPermissions(strapi: Core.Strapi) {
     ...PUBLIC_SINGLE.map((uid) => `${uid}.find`),
     'api::contact-message.contact-message.create',
     'api::article.article.incrementView',
+    // public forms: saved as drafts for an editor (see src/newsroom/submissions.ts)
+    'api::obituary.obituary.submit',
+    'api::event.event.submit',
+    'api::listing.listing.submit',
   ];
 
   for (const action of wanted) {

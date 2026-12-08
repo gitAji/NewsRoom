@@ -818,6 +818,9 @@ export interface ApiEventEvent extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     slug: Schema.Attribute.UID<'title'>;
     startDate: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    submitterEmail: Schema.Attribute.Email & Schema.Attribute.Private;
+    submitterName: Schema.Attribute.String & Schema.Attribute.Private;
+    submitterPhone: Schema.Attribute.String & Schema.Attribute.Private;
     ticketUrl: Schema.Attribute.String;
     title: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
@@ -900,6 +903,8 @@ export interface ApiListingListing extends Struct.CollectionTypeSchema {
     email: Schema.Attribute.Email;
     image: Schema.Attribute.Media<'images'>;
     isVerified: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    listingType: Schema.Attribute.Enumeration<['business', 'person']> &
+      Schema.Attribute.DefaultTo<'business'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -911,10 +916,80 @@ export interface ApiListingListing extends Struct.CollectionTypeSchema {
     phone: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     slug: Schema.Attribute.UID<'name'>;
+    submitterEmail: Schema.Attribute.Email & Schema.Attribute.Private;
+    submitterName: Schema.Attribute.String & Schema.Attribute.Private;
+    submitterPhone: Schema.Attribute.String & Schema.Attribute.Private;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     website: Schema.Attribute.String;
+  };
+}
+
+export interface ApiObituaryObituary extends Struct.CollectionTypeSchema {
+  collectionName: 'obituaries';
+  info: {
+    description: 'Death notices, remembrances and thank-you notices (\u0BAE\u0BB0\u0BA3 \u0B85\u0BB1\u0BBF\u0BB5\u0BBF\u0BA4\u0BCD\u0BA4\u0BB2\u0BCD)';
+    displayName: 'Funeral Notice';
+    pluralName: 'obituaries';
+    singularName: 'obituary';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    birthDate: Schema.Attribute.Date;
+    birthPlace: Schema.Attribute.String;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    deathDate: Schema.Attribute.Date;
+    familyContacts: Schema.Attribute.Component<'obituary.contact', true>;
+    fullName: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 200;
+      }>;
+    funeralAddress: Schema.Attribute.String;
+    funeralDate: Schema.Attribute.DateTime;
+    funeralVenue: Schema.Attribute.String;
+    isFeatured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    livestreamUrl: Schema.Attribute.String;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::obituary.obituary'
+    > &
+      Schema.Attribute.Private;
+    message: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor.CKEditor',
+        {
+          licenseKey: 'GPL';
+          preset: 'standard';
+        }
+      >;
+    nameTamil: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 200;
+      }>;
+    noticeType: Schema.Attribute.Enumeration<
+      ['death_notice', 'remembrance', 'anniversary', 'thanks']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'death_notice'>;
+    photo: Schema.Attribute.Media<'images'>;
+    photoUrl: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    residence: Schema.Attribute.String;
+    slug: Schema.Attribute.UID<'fullName'>;
+    submitterEmail: Schema.Attribute.Email & Schema.Attribute.Private;
+    submitterName: Schema.Attribute.String & Schema.Attribute.Private;
+    submitterPhone: Schema.Attribute.String & Schema.Attribute.Private;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    views: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
   };
 }
 
@@ -1526,6 +1601,7 @@ declare module '@strapi/strapi' {
       'api::event.event': ApiEventEvent;
       'api::global.global': ApiGlobalGlobal;
       'api::listing.listing': ApiListingListing;
+      'api::obituary.obituary': ApiObituaryObituary;
       'api::page.page': ApiPagePage;
       'api::tag.tag': ApiTagTag;
       'plugin::content-releases.release': PluginContentReleasesRelease;

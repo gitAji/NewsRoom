@@ -57,6 +57,26 @@
     "isVerified": {
       "type": "boolean",
       "default": false
+    },
+    "listingType": {
+      "type": "enumeration",
+      "enum": [
+        "business",
+        "person"
+      ],
+      "default": "business"
+    },
+    "submitterName": {
+      "type": "string",
+      "private": true
+    },
+    "submitterEmail": {
+      "type": "email",
+      "private": true
+    },
+    "submitterPhone": {
+      "type": "string",
+      "private": true
     }
   }
 }

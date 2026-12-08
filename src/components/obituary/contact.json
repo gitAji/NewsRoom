@@ -1,0 +1,15 @@
+{
+  "collectionName": "components_obituary_contacts",
+  "info": {
+    "displayName": "Family contact",
+    "icon": "phone",
+    "description": "A relative people can call"
+  },
+  "options": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "relation": { "type": "string" },
+    "phone": { "type": "string" },
+    "country": { "type": "string" }
+  }
+}

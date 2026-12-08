@@ -67,6 +67,18 @@
     "isFeatured": {
       "type": "boolean",
       "default": false
+    },
+    "submitterName": {
+      "type": "string",
+      "private": true
+    },
+    "submitterEmail": {
+      "type": "email",
+      "private": true
+    },
+    "submitterPhone": {
+      "type": "string",
+      "private": true
     }
   }
 }

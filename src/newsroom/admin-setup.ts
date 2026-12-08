@@ -7,7 +7,7 @@
  */
 import type { Core } from '@strapi/strapi';
 
-const LAYOUT_VERSION = 'newsroom-v2';
+const LAYOUT_VERSION = 'newsroom-v3';
 const ARTICLE = 'api::article.article';
 
 type Meta = { label?: string; description?: string; placeholder?: string; visible?: boolean; editable?: boolean; mainField?: string };
@@ -112,7 +112,39 @@ async function setupRoles(strapi: Core.Strapi) {
   };
   await rename('strapi-author', 'Reporter', 'Writes and edits own news. Cannot publish – sends stories to an editor for review.');
   await rename('strapi-editor', 'Editor', 'Reviews, approves and publishes all news, including AI and agency drafts.');
+  await grantNewTypes(strapi);
   await syncFieldPermissions(strapi, ['strapi-editor', 'strapi-author']);
+}
+
+/** Content types added after the roles were created: Editors manage them fully, Reporters create and edit their own. */
+const NEW_TYPES = ['api::obituary.obituary'];
+const CM = 'plugin::content-manager.explorer';
+
+async function grantNewTypes(strapi: Core.Strapi) {
+  const roles: any = strapi.service('admin::role');
+  const plan: Record<string, { actions: string[]; conditions: string[] }> = {
+    'strapi-editor': { actions: ['create', 'read', 'update', 'delete', 'publish'], conditions: [] },
+    'strapi-author': { actions: ['create', 'read', 'update'], conditions: ['admin::is-creator'] },
+  };
+  for (const [code, { actions, conditions }] of Object.entries(plan)) {
+    const role = await roles.findOne({ code });
+    if (!role) continue;
+    for (const subject of NEW_TYPES) {
+      const ct: any = strapi.contentType(subject as any);
+      if (!ct) continue;
+      const fields = Object.keys(ct.attributes).filter((f) => !SYSTEM_FIELDS.includes(f));
+      for (const a of actions) {
+        const action = `${CM}.${a}`;
+        const exists = await strapi.db.query('admin::permission').findOne({ where: { role: role.id, subject, action } });
+        if (exists) continue;
+        const withFields = ['create', 'read', 'update'].includes(a);
+        await strapi.db.query('admin::permission').create({
+          data: { action, actionParameters: {}, subject, properties: withFields ? { fields } : {}, conditions, role: role.id },
+        });
+        strapi.log.info(`Newsroom: role ${role.name} can now ${a} ${subject.split('.').pop()}`);
+      }
+    }
+  }
 }
 
 const SYSTEM_FIELDS = ['id', 'documentId', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'locale', 'localizations'];
@@ -162,7 +194,51 @@ export async function setupNewsroomAdmin(strapi: Core.Strapi) {
   });
   await configure(strapi, 'api::event.event', {
     settings: { mainField: 'title', defaultSortBy: 'startDate', defaultSortOrder: 'DESC' },
+    edit: { submitterName: { label: 'Sent by (internal)' }, submitterEmail: { label: 'Sender e-mail (internal)' }, submitterPhone: { label: 'Sender phone (internal)' } },
     listLayout: ['title', 'startDate', 'venue', 'city', 'isFeatured'],
+  });
+  await configure(strapi, 'api::obituary.obituary', {
+    settings: { mainField: 'fullName', defaultSortBy: 'deathDate', defaultSortOrder: 'DESC', pageSize: 20 },
+    edit: {
+      fullName: { label: 'Full name' },
+      nameTamil: { label: 'Name in Tamil' },
+      noticeType: { label: 'Type of notice', description: 'death_notice = மரண அறிவித்தல் · remembrance = நினைவஞ்சலி · anniversary = ஆண்டு நினைவு · thanks = நன்றி நவிலல்' },
+      photo: { label: 'Photo' },
+      photoUrl: { label: 'External photo URL', visible: false },
+      birthDate: { label: 'Date of birth' },
+      deathDate: { label: 'Date of death' },
+      birthPlace: { label: 'Born in', placeholder: 'e.g. Jaffna' },
+      residence: { label: 'Lived in', placeholder: 'e.g. Oslo' },
+      message: { label: 'Notice text' },
+      funeralDate: { label: 'Funeral date & time' },
+      funeralVenue: { label: 'Funeral venue' },
+      funeralAddress: { label: 'Funeral address' },
+      livestreamUrl: { label: 'Live stream link' },
+      familyContacts: { label: 'Family contacts' },
+      isFeatured: { label: 'Show first on the home page' },
+      submitterName: { label: 'Sent by (internal)' },
+      submitterEmail: { label: 'Sender e-mail (internal)' },
+      submitterPhone: { label: 'Sender phone (internal)' },
+      views: { visible: false, editable: false },
+    },
+    listLayout: ['fullName', 'noticeType', 'deathDate', 'residence', 'submitterName'],
+    editLayout: [
+      [{ name: 'fullName', size: 6 }, { name: 'nameTamil', size: 6 }],
+      [{ name: 'noticeType', size: 6 }, { name: 'photo', size: 6 }],
+      [{ name: 'birthDate', size: 6 }, { name: 'deathDate', size: 6 }],
+      [{ name: 'birthPlace', size: 6 }, { name: 'residence', size: 6 }],
+      [{ name: 'message', size: 12 }],
+      [{ name: 'funeralDate', size: 6 }, { name: 'funeralVenue', size: 6 }],
+      [{ name: 'funeralAddress', size: 6 }, { name: 'livestreamUrl', size: 6 }],
+      [{ name: 'familyContacts', size: 12 }],
+      [{ name: 'isFeatured', size: 6 }, { name: 'slug', size: 6 }],
+      [{ name: 'submitterName', size: 4 }, { name: 'submitterEmail', size: 4 }, { name: 'submitterPhone', size: 4 }],
+    ],
+  });
+  await configure(strapi, 'api::listing.listing', {
+    settings: { mainField: 'name', defaultSortBy: 'createdAt', defaultSortOrder: 'DESC' },
+    edit: { listingType: { label: 'Business or person' }, location: { label: 'City' }, isVerified: { label: 'Verified by us' }, submitterName: { label: 'Sent by (internal)' }, submitterEmail: { label: 'Sender e-mail (internal)' }, submitterPhone: { label: 'Sender phone (internal)' } },
+    listLayout: ['name', 'listingType', 'category', 'location', 'isVerified'],
   });
   await configure(strapi, 'api::contact-message.contact-message', {
     settings: { mainField: 'subject', defaultSortBy: 'createdAt', defaultSortOrder: 'DESC' },

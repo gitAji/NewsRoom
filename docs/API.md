@@ -114,6 +114,20 @@ GET /listings?filters[category][$eqi]=restaurant&filters[location][$eqi]=oslo
 ```
 Fields: `name`, `slug`, `description`, `category`, `location`, `address`, `phone`, `email`, `website`, `image`, `isVerified`.
 
+## 4b. Funeral notices — `/obituaries`
+
+Death notices (மரண அறிவித்தல்), remembrances, anniversaries and thank-you notices. Only published notices are returned.
+
+```
+GET /api/obituaries?sort=deathDate:desc&pagination[page]=1&pagination[pageSize]=12&populate[photo][fields][0]=url&populate[photo][fields][1]=formats
+GET /api/obituaries?filters[slug][$eq]=<slug>&populate[photo][fields][0]=url&populate[familyContacts]=*
+```
+
+Fields: `fullName`, `nameTamil`, `slug`, `noticeType` (`death_notice` | `remembrance` | `anniversary` | `thanks`),
+`photo` (media) or `photoUrl`, `birthDate`, `deathDate`, `birthPlace`, `residence`, `message` (HTML),
+`funeralDate`, `funeralVenue`, `funeralAddress`, `livestreamUrl`,
+`familyContacts` (list of `{ name, relation, phone, country }`), `isFeatured`, `publishedAt`.
+
 ## 5. Static pages — `/pages`
 ```text
 GET /pages?filters[slug][$eq]=privacy-policy
@@ -152,6 +166,25 @@ Content-Type: application/json
 ```
 Saved in Strapi; the newsroom gets an e-mail (reply goes to the sender) and the sender gets a confirmation.
 Limits: name ≤ 120, message ≤ 5000 chars.
+
+### Public submission forms (no token) — saved as drafts for an editor
+
+| Form | Endpoint | Required fields | Optional fields | Photo field |
+|---|---|---|---|---|
+| Funeral notice | `POST /api/obituaries/submit` | `fullName`, `message` | `nameTamil`, `noticeType`, `birthDate`, `deathDate` (YYYY-MM-DD), `birthPlace`, `residence`, `funeralDate` (ISO date-time), `funeralVenue`, `funeralAddress`, `livestreamUrl`, `familyContacts` (JSON list) | `photo` |
+| Event | `POST /api/events/submit` | `title`, `description`, `startDate` | `endDate`, `venue`, `address`, `city`, `organizer`, `ticketUrl`, `price` | `cover` |
+| Directory listing | `POST /api/listings/submit` | `name`, `description`, `category`, `location` (city) | `listingType` (`business`/`person`), `address`, `phone`, `email`, `website` | `image` |
+
+Every form also needs `submitterName` and `submitterEmail` (optional `submitterPhone`); these stay private.
+Send JSON (`{ "data": { ... } }`) or `multipart/form-data` (fields as form fields, the photo as a file, max 8 MB, JPEG/PNG/WebP/GIF).
+Text is treated as plain text (line breaks become paragraphs). Add an empty hidden input `_hp` as a spam trap.
+Limit: 5 submissions per visitor per 10 minutes (HTTP 429). Success: HTTP 201 `{ "ok": true, "message": "..." }`.
+Errors: HTTP 400 with `error.details.errors` listing each problem.
+
+```js
+const fd = new FormData(form);            // includes the photo <input type="file" name="photo">
+const res = await fetch(`${STRAPI_URL}/api/obituaries/submit`, { method: 'POST', body: fd });
+```
 
 ### Needs an API token (server-side only — never in browser code)
 Create in admin: **Settings → API Tokens** (type *Custom*: Article create/update, Category find, Upload). Send `Authorization: Bearer <token>`.
