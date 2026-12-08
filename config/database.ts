@@ -3,7 +3,9 @@ import type { Core } from '@strapi/strapi';
 import { isDatabaseClientKind } from '@strapi/database';
 
 const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Database => {
-  const client = env('DATABASE_CLIENT', 'sqlite');
+  const raw = env('DATABASE_CLIENT', 'sqlite');
+  // Neon / Render docs often say "postgresql"; Strapi calls it "postgres".
+  const client = raw === 'postgresql' ? 'postgres' : raw;
 
   if (!isDatabaseClientKind(client)) {
     throw new Error(

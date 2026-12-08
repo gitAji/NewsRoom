@@ -28,6 +28,9 @@ function ensureTable() {
 
 const keyOf = (file) => `${file.hash}${file.ext || ''}`;
 
+/** Absolute URL when server.url is set (production), so the website, emails and the AI agent can use it as is. */
+const publicUrl = (key) => `${String(strapi.config.get('server.url') || '').replace(/\/$/, '')}/media/${key}`;
+
 module.exports = {
   TABLE,
   ensureTable,
@@ -41,7 +44,7 @@ module.exports = {
         await strapi.db.connection(TABLE)
           .insert({ key, mime: file.mime, size: data.length, data })
           .onConflict('key').merge();
-        file.url = `/media/${key}`;
+        file.url = publicUrl(key);
       },
       async delete(file) {
         await ensureTable();

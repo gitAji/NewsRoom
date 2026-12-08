@@ -112,6 +112,34 @@ async function setupRoles(strapi: Core.Strapi) {
   };
   await rename('strapi-author', 'Reporter', 'Writes and edits own news. Cannot publish – sends stories to an editor for review.');
   await rename('strapi-editor', 'Editor', 'Reviews, approves and publishes all news, including AI and agency drafts.');
+  await syncFieldPermissions(strapi, ['strapi-editor', 'strapi-author']);
+}
+
+const SYSTEM_FIELDS = ['id', 'documentId', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'locale', 'localizations'];
+
+/**
+ * Strapi stores the list of allowed fields on each role permission when the role is created,
+ * so fields added later (review status, editor notes, plagiarism result…) are hidden from Editors
+ * and Reporters. Give those roles every field of our own content types; the newsroom pipeline
+ * enforces who may approve or publish.
+ */
+async function syncFieldPermissions(strapi: Core.Strapi, roleCodes: string[]) {
+  const roles: any = strapi.service('admin::role');
+  for (const code of roleCodes) {
+    const role = await roles.findOne({ code });
+    if (!role) continue;
+    const perms: any[] = await strapi.db.query('admin::permission').findMany({ where: { role: role.id, subject: { $startsWith: 'api::' } } });
+    for (const p of perms) {
+      const current: string[] | undefined = p.properties?.fields;
+      const ct: any = strapi.contentType(p.subject as any);
+      if (!Array.isArray(current) || !ct) continue;
+      const all = Object.keys(ct.attributes).filter((f) => !SYSTEM_FIELDS.includes(f));
+      const missing = all.filter((f) => !current.includes(f));
+      if (!missing.length) continue;
+      await strapi.db.query('admin::permission').update({ where: { id: p.id }, data: { properties: { ...p.properties, fields: [...current, ...missing] } } });
+      strapi.log.info(`Newsroom: role ${role.name} can now use ${p.subject.split('.').pop()} fields ${missing.join(', ')} (${p.action.split('.').pop()})`);
+    }
+  }
 }
 
 export async function setupNewsroomAdmin(strapi: Core.Strapi) {

@@ -10,6 +10,7 @@
  *
  * Reporters (Strapi "Author" role) can never mark their own work Approved.
  */
+import { createHash } from 'node:crypto';
 import type { Core } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
 import { checkArticle, invalidateCorpus, thresholds } from '../services/plagiarism';
@@ -50,12 +51,19 @@ async function nextNewsId(strapi: Core.Strapi) {
   return Math.max(Number(row?.max ?? 0), 2000) + 1;
 }
 
+/** Fingerprint of the text the check looks at; the stored report remembers it, so unchanged text is never re-checked. */
+const fingerprint = (doc: any) =>
+  createHash('sha1').update(`${doc?.title || ''}\u0000${doc?.content || ''}\u0000${doc?.sourceUrl || ''}`).digest('hex');
+
+/** True when the article has no check yet or its text changed since the last check. */
+const needsCheck = (doc: any) => !doc?.plagiarismCheckedAt || doc?.plagiarismReport?.fingerprint !== fingerprint(doc);
+
 async function plagiarismFields(strapi: Core.Strapi, doc: any) {
   const r = await checkArticle(strapi, doc);
   return {
     plagiarismStatus: r.status,
     plagiarismScore: r.score,
-    plagiarismReport: r.report,
+    plagiarismReport: { ...r.report, fingerprint: fingerprint(doc) },
     plagiarismCheckedAt: new Date().toISOString(),
   };
 }
@@ -79,6 +87,12 @@ async function assertPublishable(strapi: Core.Strapi, doc: any) {
   }
 }
 
+/** Results of the plagiarism check are written only by this pipeline, never by users or API clients. */
+const SYSTEM_ONLY = ['plagiarismStatus', 'plagiarismScore', 'plagiarismReport', 'plagiarismCheckedAt'];
+const stripSystemOnly = (data: any) => {
+  for (const k of SYSTEM_ONLY) delete data?.[k];
+};
+
 const touchesText = (data: any) => ['title', 'content', 'sourceUrl'].some((k) => k in (data || {}));
 
 export function registerNewsroomPipeline(strapi: Core.Strapi) {
@@ -89,6 +103,7 @@ export function registerNewsroomPipeline(strapi: Core.Strapi) {
     // ------------------------------------------------------------------ create
     if (ctx.action === 'create') {
       const data = (params.data ??= {});
+      if (data.origin !== 'import') stripSystemOnly(data);
       if (!data.newsId) data.newsId = await nextNewsId(strapi);
       if (!data.publishedDate) data.publishedDate = new Date().toISOString();
       if (!data.slug) {
@@ -114,6 +129,7 @@ export function registerNewsroomPipeline(strapi: Core.Strapi) {
     // ------------------------------------------------------------------ save
     if (ctx.action === 'update') {
       const data = params.data ?? {};
+      stripSystemOnly(data);
       if (data.reviewStatus === 'approved' && !isEditor(strapi)) {
         throw new errors.ForbiddenError('Only editors can approve an article. Set "Review status" to "In review" instead.');
       }
@@ -121,8 +137,8 @@ export function registerNewsroomPipeline(strapi: Core.Strapi) {
       if ((touchesText(data) || publishing) && params.documentId) {
         const current: any = await strapi.documents(ARTICLE as any).findOne({ documentId: params.documentId, status: 'draft' });
         const merged = { ...current, ...data, documentId: params.documentId };
-        const stale = !current?.plagiarismCheckedAt || new Date(current.plagiarismCheckedAt) < new Date(current.updatedAt);
-        if (merged.origin !== 'import' && (touchesText(data) || stale)) Object.assign(data, await plagiarismFields(strapi, merged));
+        // The admin sends every field on each save, so only re-check when the text really changed.
+        if (merged.origin !== 'import' && merged.content && needsCheck(merged)) Object.assign(data, await plagiarismFields(strapi, merged));
         if (publishing) await assertPublishable(strapi, { ...merged, ...data });
       }
       params.data = data;
@@ -135,9 +151,8 @@ export function registerNewsroomPipeline(strapi: Core.Strapi) {
     if (ctx.action === 'publish' && params.documentId) {
       const draft: any = await strapi.documents(ARTICLE as any).findOne({ documentId: params.documentId, status: 'draft' });
       if (draft && draft.origin !== 'import') {
-        // Re-check if the text changed since the last check.
-        const stale = !draft.plagiarismCheckedAt || new Date(draft.plagiarismCheckedAt) < new Date(draft.updatedAt);
-        if (stale) {
+        // Re-check only if the text changed since the last check (or it was never checked).
+        if (draft.content && needsCheck(draft)) {
           const fields = await plagiarismFields(strapi, draft);
           await strapi.db.query(ARTICLE as any).update({ where: { id: draft.id }, data: fields });
           Object.assign(draft, fields);
