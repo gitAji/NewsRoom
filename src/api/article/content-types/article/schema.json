@@ -30,12 +30,7 @@
       "type": "text"
     },
     "content": {
-      "type": "customField",
-      "customField": "plugin::ckeditor.CKEditor",
-      "options": {
-        "preset": "rich",
-        "licenseKey": "GPL"
-      }
+      "type": "richtext"
     },
     "cover": {
       "type": "media",

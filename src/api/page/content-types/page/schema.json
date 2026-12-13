@@ -22,12 +22,7 @@
       "required": true
     },
     "content": {
-      "type": "customField",
-      "customField": "plugin::ckeditor.CKEditor",
-      "options": {
-        "preset": "standard",
-        "licenseKey": "GPL"
-      }
+      "type": "richtext"
     },
     "seo": {
       "type": "component",
