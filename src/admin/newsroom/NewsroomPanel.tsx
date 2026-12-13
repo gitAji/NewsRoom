@@ -35,7 +35,7 @@ function PanelBody({ doc }: { doc: any }) {
   const machine = doc?.origin === 'ai' || doc?.origin === 'agency';
 
   let next = 'Write the story, add a photo and sections, then save.';
-  if (doc?.plagiarismStatus === 'failed') next = 'Rewrite the parts that match below in your own words, then save to re-check.';
+  if (doc?.plagiarismStatus === 'failed') next = 'High text overlap found (see matches below) - worth a look, but this no longer blocks saving or publishing.';
   else if (machine && doc?.reviewStatus !== 'approved') next = 'Editor: read and fact-check this draft, fix it, set Review status = Approved, save, then Publish.';
   else if (doc?.reviewStatus === 'in_review') next = 'Waiting for an editor to review and publish.';
   else if (doc?.reviewStatus === 'changes_requested') next = 'See the editor notes, update the story and set Review status back to In review.';
