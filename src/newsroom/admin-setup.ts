@@ -7,7 +7,7 @@
  */
 import type { Core } from '@strapi/strapi';
 
-const LAYOUT_VERSION = 'newsroom-v4';
+const LAYOUT_VERSION = 'newsroom-v5';
 const ARTICLE = 'api::article.article';
 
 type Meta = { label?: string; description?: string; placeholder?: string; visible?: boolean; editable?: boolean; mainField?: string };
@@ -16,7 +16,7 @@ type ListMeta = { label?: string; sortable?: boolean; searchable?: boolean; main
 const articleEdit: Record<string, Meta> = {
   title: { label: 'Headline', placeholder: 'Write a clear, short headline', description: '' },
   excerpt: { label: 'Summary', placeholder: '1–2 sentences shown on the front page and when shared', description: 'Shown under the headline on the website and on Facebook/WhatsApp.' },
-  content: { label: 'Story', description: 'Paste or write the full story. Use the toolbar for headings, images, quotes and YouTube embeds.' },
+  content: { label: 'Story', description: 'Write the full story. Use the toolbar for headings, bold/italic, links, lists and quotes. For a photo or YouTube embed, switch to Markdown mode and paste the HTML directly.' },
   cover: { label: 'Main photo', description: 'Landscape photo, at least 1200 px wide.' },
   coverCaption: { label: 'Photo caption / credit' },
   videoUrl: { label: 'YouTube link', placeholder: 'https://www.youtube.com/watch?v=…', description: 'Optional. Shown above the story; its thumbnail is used if there is no photo.' },

@@ -16,7 +16,6 @@
     "upgrade:dry": "npx @strapi/upgrade latest --dry"
   },
   "dependencies": {
-    "@ckeditor/strapi-plugin-ckeditor": "^1.1.2",
     "@strapi/database": "5.65.0",
     "@strapi/design-system": "^2.3.1",
     "@strapi/icons": "^2.3.1",
