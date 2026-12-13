@@ -1,0 +1,48 @@
+{
+  "kind": "collectionType",
+  "collectionName": "claim_requests",
+  "info": {
+    "singularName": "claim-request",
+    "pluralName": "claim-requests",
+    "displayName": "Business Claim Request",
+    "description": "Requests from the public to claim ownership of a directory listing"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "listing": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::listing.listing",
+      "inversedBy": "claimRequests"
+    },
+    "name": {
+      "type": "string",
+      "required": true,
+      "maxLength": 120
+    },
+    "email": {
+      "type": "email",
+      "required": true
+    },
+    "phone": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "message": {
+      "type": "text",
+      "maxLength": 2000
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending"
+    }
+  }
+}
