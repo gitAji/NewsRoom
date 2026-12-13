@@ -59,7 +59,7 @@ export default {
         component: async () => (await import('./newsroom/widgets')).ReviewQueueWidget,
         link: {
           label: { id: 'newsroom.widget.review.link', defaultMessage: 'All drafts in review' },
-          href: '/content-manager/collection-types/api::article.article?filters[$and][0][reviewStatus][$eq]=in_review&sort=updatedAt:DESC',
+          href: '/content-manager/collection-types/api::article.article?status=draft&filters[$and][0][reviewStatus][$eq]=in_review&sort=updatedAt:DESC',
         },
       },
       {

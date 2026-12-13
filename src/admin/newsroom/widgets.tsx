@@ -44,7 +44,9 @@ function ArticleList({ rows, error, empty, showDate }: { rows: Row[] | null; err
             {r.origin === 'ai' && <Badge>AI</Badge>}
             {r.plagiarismStatus === 'failed' && <Badge backgroundColor="danger100" textColor="danger700">Plagiarism</Badge>}
             {r.plagiarismStatus === 'warning' && <Badge backgroundColor="warning100" textColor="warning700">Similar</Badge>}
-            {showDate && <Badge backgroundColor={r.status === 'published' ? 'success100' : 'neutral150'}>{r.status === 'published' ? 'Live' : 'Draft'}</Badge>}
+            <Badge backgroundColor={r.status === 'published' ? 'success100' : 'neutral150'} textColor={r.status === 'published' ? 'success700' : 'neutral700'}>
+              {r.status === 'published' ? 'Live' : r.status === 'modified' ? 'Modified' : 'Draft'}
+            </Badge>
           </Flex>
         </Flex>
       ))}
@@ -52,9 +54,15 @@ function ArticleList({ rows, error, empty, showDate }: { rows: Row[] | null; err
   );
 }
 
-/** Drafts waiting for an editor (AI, agency and reporter stories). */
+/** Drafts waiting for an editor (AI, agency and reporter stories). Draft-only: a story drops off this queue once published, even if reviewStatus is still in_review. */
 export function ReviewQueueWidget() {
-  const q = useArticles({ page: 1, pageSize: 8, sort: 'updatedAt:DESC', filters: { $and: [{ reviewStatus: { $eq: 'in_review' } }] } });
+  const q = useArticles({
+    page: 1,
+    pageSize: 8,
+    sort: 'updatedAt:DESC',
+    status: 'draft',
+    filters: { $and: [{ reviewStatus: { $eq: 'in_review' } }] },
+  });
   return <ArticleList {...q} empty="Nothing waiting for review. 🎉" />;
 }
 
