@@ -7,7 +7,7 @@
  */
 import type { Core } from '@strapi/strapi';
 
-const LAYOUT_VERSION = 'newsroom-v3';
+const LAYOUT_VERSION = 'newsroom-v4';
 const ARTICLE = 'api::article.article';
 
 type Meta = { label?: string; description?: string; placeholder?: string; visible?: boolean; editable?: boolean; mainField?: string };
@@ -39,10 +39,10 @@ const articleEdit: Record<string, Meta> = {
   coverUrl: { label: 'External photo URL (old posts)', visible: false },
   views: { label: 'Views', editable: false, visible: false },
   legacyId: { visible: false, editable: false },
-  plagiarismStatus: { label: 'Plagiarism check', editable: false, visible: false },
-  plagiarismScore: { label: 'Plagiarism %', editable: false, visible: false },
-  plagiarismReport: { visible: false, editable: false },
-  plagiarismCheckedAt: { visible: false, editable: false },
+  plagiarismStatus: { label: 'Plagiarism check', description: 'Informational only - does not block saving or publishing.' },
+  plagiarismScore: { label: 'Plagiarism %' },
+  plagiarismReport: { label: 'Plagiarism report (raw)' },
+  plagiarismCheckedAt: { label: 'Plagiarism checked at' },
 };
 
 const articleList: Record<string, ListMeta> = {
@@ -70,6 +70,8 @@ const articleEditLayout = [
   [{ name: 'reviewStatus', size: 4 }, { name: 'origin', size: 4 }, { name: 'language', size: 4 }],
   [{ name: 'reviewNotes', size: 12 }],
   [{ name: 'sourceName', size: 6 }, { name: 'sourceUrl', size: 6 }],
+  [{ name: 'plagiarismStatus', size: 4 }, { name: 'plagiarismScore', size: 4 }, { name: 'plagiarismCheckedAt', size: 4 }],
+  [{ name: 'plagiarismReport', size: 12 }],
   [{ name: 'seo', size: 12 }],
   [{ name: 'newsId', size: 6 }, { name: 'slug', size: 6 }],
 ];

@@ -3,17 +3,16 @@
  * whether it comes from the admin panel, the REST API or an AI agent):
  *
  *   create   → numeric newsId, slug, date; AI/agency content is forced to a draft "In review"
- *   save     → plagiarism check whenever title / content / source changes
- *   publish  → blocked if
- *                • origin is AI/agency and an editor hasn't set Review status = Approved
- *                • the plagiarism check failed (an editor can override by starting Review notes with "OVERRIDE:")
+ *   save     → plagiarism check whenever title / content / source changes (informational only,
+ *              shown in the admin panel - does not block saving or publishing)
+ *   publish  → blocked if origin is AI/agency and an editor hasn't set Review status = Approved
  *
  * Reporters (Strapi "Author" role) can never mark their own work Approved.
  */
 import { createHash } from 'node:crypto';
 import type { Core } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
-import { checkArticle, invalidateCorpus, thresholds } from '../services/plagiarism';
+import { checkArticle, invalidateCorpus } from '../services/plagiarism';
 
 const ARTICLE = 'api::article.article';
 const EDITOR_ROLES = ['strapi-super-admin', 'strapi-editor'];
@@ -77,21 +76,9 @@ async function assertPublishable(strapi: Core.Strapi, doc: any) {
         'Read it, fix it, set "Review status" to "Approved", save, then publish.'
     );
   }
-  const override = isEditor(strapi) && /^\s*OVERRIDE:/i.test(doc.reviewNotes || '');
-  if (doc.plagiarismStatus === 'failed' && !override) {
-    throw new errors.ValidationError(
-      `Plagiarism check failed: ${doc.plagiarismScore}% of this text matches another article or the source ` +
-        `(limit ${thresholds().fail}%). Rewrite it in your own words and save again. ` +
-        'Editors can override by starting "Review notes" with "OVERRIDE: <reason>".'
-    );
-  }
+  // The plagiarism score is still computed and shown in the admin panel, but it no
+  // longer blocks saving or publishing - it's informational only.
 }
-
-/** Results of the plagiarism check are written only by this pipeline, never by users or API clients. */
-const SYSTEM_ONLY = ['plagiarismStatus', 'plagiarismScore', 'plagiarismReport', 'plagiarismCheckedAt'];
-const stripSystemOnly = (data: any) => {
-  for (const k of SYSTEM_ONLY) delete data?.[k];
-};
 
 const touchesText = (data: any) => ['title', 'content', 'sourceUrl'].some((k) => k in (data || {}));
 
@@ -103,7 +90,6 @@ export function registerNewsroomPipeline(strapi: Core.Strapi) {
     // ------------------------------------------------------------------ create
     if (ctx.action === 'create') {
       const data = (params.data ??= {});
-      if (data.origin !== 'import') stripSystemOnly(data);
       if (!data.newsId) data.newsId = await nextNewsId(strapi);
       if (!data.publishedDate) data.publishedDate = new Date().toISOString();
       if (!data.slug) {
@@ -129,7 +115,6 @@ export function registerNewsroomPipeline(strapi: Core.Strapi) {
     // ------------------------------------------------------------------ save
     if (ctx.action === 'update') {
       const data = params.data ?? {};
-      stripSystemOnly(data);
       if (data.reviewStatus === 'approved' && !isEditor(strapi)) {
         throw new errors.ForbiddenError('Only editors can approve an article. Set "Review status" to "In review" instead.');
       }
