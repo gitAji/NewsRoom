@@ -49,9 +49,23 @@
         "images"
       ]
     },
+    "coverImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
     "isVerified": {
       "type": "boolean",
       "default": false
+    },
+    "claimRequests": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::claim-request.claim-request",
+      "mappedBy": "listing"
     },
     "listingType": {
       "type": "enumeration",

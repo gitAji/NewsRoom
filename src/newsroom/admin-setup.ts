@@ -7,7 +7,7 @@
  */
 import type { Core } from '@strapi/strapi';
 
-const LAYOUT_VERSION = 'newsroom-v5';
+const LAYOUT_VERSION = 'newsroom-v6';
 const ARTICLE = 'api::article.article';
 
 type Meta = { label?: string; description?: string; placeholder?: string; visible?: boolean; editable?: boolean; mainField?: string };
@@ -239,12 +239,34 @@ export async function setupNewsroomAdmin(strapi: Core.Strapi) {
   });
   await configure(strapi, 'api::listing.listing', {
     settings: { mainField: 'name', defaultSortBy: 'createdAt', defaultSortOrder: 'DESC' },
-    edit: { listingType: { label: 'Business or person' }, location: { label: 'City' }, isVerified: { label: 'Verified by us' }, submitterName: { label: 'Sent by (internal)' }, submitterEmail: { label: 'Sender e-mail (internal)' }, submitterPhone: { label: 'Sender phone (internal)' } },
+    edit: {
+      listingType: { label: 'Business or person' },
+      location: { label: 'City' },
+      image: { label: 'Profile photo / logo', description: 'Square image shown as the listing’s avatar.' },
+      coverImage: { label: 'Cover photo', description: 'Wide banner photo shown at the top of the profile page.' },
+      isVerified: { label: 'Verified by us', description: 'Shows the Verified badge. Set automatically when a claim request is approved, or manually here.' },
+      claimRequests: { label: 'Claim requests', visible: false },
+      submitterName: { label: 'Sent by (internal)' },
+      submitterEmail: { label: 'Sender e-mail (internal)' },
+      submitterPhone: { label: 'Sender phone (internal)' },
+    },
     listLayout: ['name', 'listingType', 'category', 'location', 'isVerified'],
   });
   await configure(strapi, 'api::contact-message.contact-message', {
     settings: { mainField: 'subject', defaultSortBy: 'createdAt', defaultSortOrder: 'DESC' },
     listLayout: ['name', 'email', 'subject', 'status', 'createdAt'],
+  });
+  await configure(strapi, 'api::claim-request.claim-request', {
+    settings: { mainField: 'name', defaultSortBy: 'createdAt', defaultSortOrder: 'DESC' },
+    edit: {
+      listing: { label: 'Listing being claimed', mainField: 'name' },
+      name: { label: 'Claimant name' },
+      email: { label: 'Claimant e-mail' },
+      phone: { label: 'Claimant phone' },
+      message: { label: 'Proof / message', description: 'Why they say they own this listing.' },
+      status: { label: 'Decision', description: 'Approving sets the listing to Verified automatically.' },
+    },
+    listLayout: ['name', 'listing', 'email', 'status', 'createdAt'],
   });
   await configure(strapi, 'api::author.author', { settings: { mainField: 'name' }, edit: { articles: { visible: false } } });
   await configure(strapi, 'api::tag.tag', { settings: { mainField: 'name' }, edit: { articles: { visible: false } } });
