@@ -27,6 +27,7 @@ async function grantPublicPermissions(strapi: Core.Strapi) {
     ...PUBLIC_READ.flatMap((uid) => [`${uid}.find`, `${uid}.findOne`]),
     ...PUBLIC_SINGLE.map((uid) => `${uid}.find`),
     'api::contact-message.contact-message.create',
+    'api::claim-request.claim-request.create',
     'api::article.article.incrementView',
     // public forms: saved as drafts for an editor (see src/newsroom/submissions.ts)
     'api::obituary.obituary.submit',
