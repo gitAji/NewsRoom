@@ -571,14 +571,7 @@ export interface ApiArticleArticle extends Struct.CollectionTypeSchema {
       'manyToMany',
       'api::category.category'
     >;
-    content: Schema.Attribute.RichText &
-      Schema.Attribute.CustomField<
-        'plugin::ckeditor.CKEditor',
-        {
-          licenseKey: 'GPL';
-          preset: 'rich';
-        }
-      >;
+    content: Schema.Attribute.RichText;
     cover: Schema.Attribute.Media<'images'>;
     coverCaption: Schema.Attribute.String;
     coverUrl: Schema.Attribute.String;
@@ -800,14 +793,7 @@ export interface ApiEventEvent extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    description: Schema.Attribute.RichText &
-      Schema.Attribute.CustomField<
-        'plugin::ckeditor.CKEditor',
-        {
-          licenseKey: 'GPL';
-          preset: 'standard';
-        }
-      >;
+    description: Schema.Attribute.RichText;
     endDate: Schema.Attribute.DateTime;
     isFeatured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
@@ -892,14 +878,7 @@ export interface ApiListingListing extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    description: Schema.Attribute.RichText &
-      Schema.Attribute.CustomField<
-        'plugin::ckeditor.CKEditor',
-        {
-          licenseKey: 'GPL';
-          preset: 'standard';
-        }
-      >;
+    description: Schema.Attribute.RichText;
     email: Schema.Attribute.Email;
     image: Schema.Attribute.Media<'images'>;
     isVerified: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
@@ -961,14 +940,7 @@ export interface ApiObituaryObituary extends Struct.CollectionTypeSchema {
       'api::obituary.obituary'
     > &
       Schema.Attribute.Private;
-    message: Schema.Attribute.RichText &
-      Schema.Attribute.CustomField<
-        'plugin::ckeditor.CKEditor',
-        {
-          licenseKey: 'GPL';
-          preset: 'standard';
-        }
-      >;
+    message: Schema.Attribute.RichText;
     nameTamil: Schema.Attribute.String &
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 200;
@@ -1005,14 +977,7 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    content: Schema.Attribute.RichText &
-      Schema.Attribute.CustomField<
-        'plugin::ckeditor.CKEditor',
-        {
-          licenseKey: 'GPL';
-          preset: 'standard';
-        }
-      >;
+    content: Schema.Attribute.RichText;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

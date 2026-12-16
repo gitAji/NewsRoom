@@ -1,7 +1,7 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
 import logo from './extensions/logo.png';
 import { NewsroomPanel } from './newsroom/NewsroomPanel';
-import { Eye, Calendar } from '@strapi/icons';
+import { Eye, Calendar, Search } from '@strapi/icons';
 
 // Norge Tamil brand palette (matches the website's tailwind "brand-blue")
 const brand = {
@@ -73,6 +73,15 @@ export default {
         },
       },
     ]);
+
+    // "Search news" tool: pick a country/topic, review fetched headlines, create AI drafts from the ones picked.
+    app.addMenuLink({
+      to: 'newsroom/news-search',
+      icon: Search,
+      intlLabel: { id: 'newsroom.menu.news-search', defaultMessage: 'Search news' },
+      permissions: [{ action: 'plugin::content-manager.explorer.create', subject: 'api::article.article' }],
+      Component: () => import('./newsroom/NewsSearchPage').then((mod) => ({ default: mod.NewsSearchPage })),
+    });
   },
 
   bootstrap(app: StrapiApp) {

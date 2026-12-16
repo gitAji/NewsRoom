@@ -1,6 +1,7 @@
 import type { Core } from '@strapi/strapi';
 import { registerNewsroomPipeline } from './newsroom/pipeline';
 import { setupNewsroomAdmin } from './newsroom/admin-setup';
+import { registerNewsSearchTool } from './newsroom/tools-routes';
 
 /** Content the public website is allowed to read. */
 const PUBLIC_READ = [
@@ -48,6 +49,7 @@ async function grantPublicPermissions(strapi: Core.Strapi) {
 export default {
   register({ strapi }: { strapi: Core.Strapi }) {
     registerNewsroomPipeline(strapi);
+    registerNewsSearchTool(strapi);
   },
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
