@@ -14,6 +14,7 @@ const PUBLIC_READ = [
   'api::page.page',
   'api::ad.ad',
   'api::obituary.obituary',
+  'api::radio-program.radio-program',
 ];
 const PUBLIC_SINGLE = ['api::global.global', 'api::about.about', 'api::radio-schedule.radio-schedule'];
 
