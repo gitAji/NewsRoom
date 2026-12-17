@@ -1,0 +1,42 @@
+{
+  "kind": "collectionType",
+  "collectionName": "radio_programs",
+  "info": {
+    "singularName": "radio-program",
+    "pluralName": "radio-programs",
+    "displayName": "Radio Program",
+    "description": "A show in the radio station's lineup, listed on the radio page"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "hostName": {
+      "type": "string"
+    },
+    "schedule": {
+      "type": "string",
+      "description": "Free text, e.g. \"Mon-Fri, 6:00 - 8:00 AM\""
+    },
+    "thumbnail": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "description": {
+      "type": "text"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "default": 0
+    }
+  }
+}
