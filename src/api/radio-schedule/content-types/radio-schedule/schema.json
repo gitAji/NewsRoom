@@ -1,0 +1,33 @@
+{
+  "kind": "singleType",
+  "collectionName": "radio_schedules",
+  "info": {
+    "singularName": "radio-schedule",
+    "pluralName": "radio-schedules",
+    "displayName": "Radio Schedule",
+    "description": "Controls what the radio page shows when the live stream is offline"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "nextLiveAt": {
+      "type": "datetime"
+    },
+    "upcomingProgramTitle": {
+      "type": "string"
+    },
+    "upcomingProgramThumbnail": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "offlineMessage": {
+      "type": "text"
+    }
+  }
+}
