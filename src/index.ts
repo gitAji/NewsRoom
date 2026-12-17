@@ -15,7 +15,7 @@ const PUBLIC_READ = [
   'api::ad.ad',
   'api::obituary.obituary',
 ];
-const PUBLIC_SINGLE = ['api::global.global', 'api::about.about'];
+const PUBLIC_SINGLE = ['api::global.global', 'api::about.about', 'api::radio-schedule.radio-schedule'];
 
 async function grantPublicPermissions(strapi: Core.Strapi) {
   const publicRole = await strapi
