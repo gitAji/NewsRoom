@@ -21,6 +21,11 @@
       "default": "death_notice",
       "required": true
     },
+    "religion": {
+      "type": "enumeration",
+      "enum": ["hindu", "christian", "other"],
+      "description": "Controls the side decoration (lamps for Hindu, a cross for Christian) shown on the notice card"
+    },
     "photo": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
     "photoUrl": { "type": "string" },
     "birthDate": { "type": "date" },
