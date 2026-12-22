@@ -1,7 +1,7 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
 import logo from './extensions/logo.png';
 import { NewsroomPanel } from './newsroom/NewsroomPanel';
-import { Eye, Calendar, Search } from '@strapi/icons';
+import { Eye, Calendar, Search, ListSearch } from '@strapi/icons';
 
 // Norge Tamil brand palette (matches the website's tailwind "brand-blue")
 const brand = {
@@ -81,6 +81,16 @@ export default {
       intlLabel: { id: 'newsroom.menu.news-search', defaultMessage: 'Search news' },
       permissions: [{ action: 'plugin::content-manager.explorer.create', subject: 'api::article.article' }],
       Component: () => import('./newsroom/NewsSearchPage').then((mod) => ({ default: mod.NewsSearchPage })),
+    });
+
+    // "Find in newsroom" tool: search stories already saved (drafts + published) by keyword or news date.
+    // Admins and editors only - matches who can publish, since it can surface other reporters' drafts.
+    app.addMenuLink({
+      to: 'newsroom/news-finder',
+      icon: ListSearch,
+      intlLabel: { id: 'newsroom.menu.news-finder', defaultMessage: 'Find in newsroom' },
+      permissions: [{ action: 'plugin::content-manager.explorer.publish', subject: 'api::article.article' }],
+      Component: () => import('./newsroom/NewsroomSearchPage').then((mod) => ({ default: mod.NewsroomSearchPage })),
     });
   },
 

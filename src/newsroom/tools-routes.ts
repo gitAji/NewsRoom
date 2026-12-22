@@ -2,15 +2,24 @@ import type { Core } from '@strapi/strapi';
 import { NEWS_CATEGORIES } from './news-sources';
 import { searchNews } from './news-search';
 import { createAiDraft } from './ai-draft';
+import { searchNewsroomArticles } from './newsroom-search';
 
 /** Reporters and editors can use the news-search tool; nobody else. */
 const ALLOWED_ROLES = ['strapi-super-admin', 'strapi-editor', 'strapi-author'];
 
+/** Finding existing newsroom stories is for admins and editors (the "publishers") only, not reporters. */
+const FIND_ROLES = ['strapi-super-admin', 'strapi-editor'];
+
 /** Policy handlers get (policyContext, config, { strapi }) and return true/false - no `next`. */
-async function requireNewsroomRole(policyCtx: any) {
-  const roles: string[] = (policyCtx.state.user?.roles || []).map((r: any) => r.code);
-  return roles.some((c) => ALLOWED_ROLES.includes(c));
+function makeRolePolicy(allowed: string[]) {
+  return async (policyCtx: any) => {
+    const roles: string[] = (policyCtx.state.user?.roles || []).map((r: any) => r.code);
+    return roles.some((c) => allowed.includes(c));
+  };
 }
+
+const requireNewsroomRole = makeRolePolicy(ALLOWED_ROLES);
+const requireFindRole = makeRolePolicy(FIND_ROLES);
 
 async function handleSearchNews(ctx: any) {
   const { category, query } = (ctx.request.body || {}) as { category?: string; query?: string };
@@ -52,11 +61,23 @@ async function handleCategories(ctx: any) {
   ctx.body = { data: NEWS_CATEGORIES.map(({ id, label }) => ({ id, label })) };
 }
 
+async function handleSearchArticles(ctx: any) {
+  const { query, from, to } = (ctx.request.query || {}) as { query?: string; from?: string; to?: string };
+  try {
+    const items = await searchNewsroomArticles(strapi, { query, from, to });
+    ctx.body = { data: items };
+  } catch (err: any) {
+    ctx.badRequest(err?.message || 'Search failed');
+  }
+}
+
 const ROLE_POLICY_UID = 'global::newsroom-require-role';
+const FIND_ROLE_POLICY_UID = 'global::newsroom-require-find-role';
 
 export function registerNewsSearchTool(strapi: Core.Strapi) {
-  // Route policies are resolved by name, not by function reference, so register it first.
+  // Route policies are resolved by name, not by function reference, so register them first.
   (strapi.get('policies') as any).set(ROLE_POLICY_UID, requireNewsroomRole);
+  (strapi.get('policies') as any).set(FIND_ROLE_POLICY_UID, requireFindRole);
 
   strapi.server.routes({
     type: 'admin',
@@ -79,6 +100,12 @@ export function registerNewsSearchTool(strapi: Core.Strapi) {
         path: '/create-drafts',
         handler: handleCreateDrafts,
         config: { policies: ['admin::isAuthenticatedAdmin', ROLE_POLICY_UID] },
+      },
+      {
+        method: 'GET',
+        path: '/search-articles',
+        handler: handleSearchArticles,
+        config: { policies: ['admin::isAuthenticatedAdmin', FIND_ROLE_POLICY_UID] },
       },
     ],
   } as any);
