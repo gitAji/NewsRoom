@@ -1,5 +1,6 @@
 import type { Core } from '@strapi/strapi';
 import { findCategory } from './news-sources';
+import { fetchArticleText } from './fetch-article';
 
 const ARTICLE = 'api::article.article';
 const CATEGORY = 'api::category.category';
@@ -20,26 +21,6 @@ export interface DraftResult {
   newsId: number;
   title: string;
   editUrl: string;
-}
-
-const stripHtml = (html: string) =>
-  html
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-
-async function fetchArticleText(url: string): Promise<string> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) throw new Error(`Fetching the source article failed: HTTP ${res.status}`);
-  const html = await res.text();
-  return stripHtml(html).slice(0, 9000);
 }
 
 const SYSTEM_PROMPT = `You write news stories in Tamil for Norge Tamil, a Tamil-language news site for Tamils living in Norway.

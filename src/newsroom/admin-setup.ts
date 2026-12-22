@@ -7,7 +7,7 @@
  */
 import type { Core } from '@strapi/strapi';
 
-const LAYOUT_VERSION = 'newsroom-v6';
+const LAYOUT_VERSION = 'newsroom-v7';
 const ARTICLE = 'api::article.article';
 
 type Meta = { label?: string; description?: string; placeholder?: string; visible?: boolean; editable?: boolean; mainField?: string };
@@ -119,7 +119,7 @@ async function setupRoles(strapi: Core.Strapi) {
 }
 
 /** Content types added after the roles were created: Editors manage them fully, Reporters create and edit their own. */
-const NEW_TYPES = ['api::obituary.obituary'];
+const NEW_TYPES = ['api::obituary.obituary', 'api::radio-program.radio-program', 'api::radio-schedule.radio-schedule'];
 const CM = 'plugin::content-manager.explorer';
 
 async function grantNewTypes(strapi: Core.Strapi) {
@@ -270,6 +270,37 @@ export async function setupNewsroomAdmin(strapi: Core.Strapi) {
   });
   await configure(strapi, 'api::author.author', { settings: { mainField: 'name' }, edit: { articles: { visible: false } } });
   await configure(strapi, 'api::tag.tag', { settings: { mainField: 'name' }, edit: { articles: { visible: false } } });
+  await configure(strapi, 'api::radio-program.radio-program', {
+    settings: { mainField: 'title', defaultSortBy: 'sortOrder', defaultSortOrder: 'ASC', pageSize: 50 },
+    edit: {
+      title: { label: 'Show name' },
+      hostName: { label: 'Presenter / host' },
+      schedule: { label: 'When it airs', placeholder: 'e.g. Mon-Fri, 6:00 - 8:00 AM' },
+      thumbnail: { label: 'Show image' },
+      description: { label: 'About this show' },
+      sortOrder: { label: 'Order in the lineup', description: 'Lower numbers show first on the radio page.' },
+    },
+    listLayout: ['title', 'hostName', 'schedule', 'sortOrder'],
+    editLayout: [
+      [{ name: 'title', size: 6 }, { name: 'hostName', size: 6 }],
+      [{ name: 'schedule', size: 8 }, { name: 'sortOrder', size: 4 }],
+      [{ name: 'thumbnail', size: 6 }],
+      [{ name: 'description', size: 12 }],
+    ],
+  });
+  await configure(strapi, 'api::radio-schedule.radio-schedule', {
+    edit: {
+      nextLiveAt: { label: 'Next live broadcast', description: 'Shown as a countdown on the radio page when the stream is offline.' },
+      upcomingProgramTitle: { label: 'Upcoming show name' },
+      upcomingProgramThumbnail: { label: 'Upcoming show image' },
+      offlineMessage: { label: 'Offline message', description: 'Shown instead of the player when the live stream is down.' },
+    },
+    editLayout: [
+      [{ name: 'nextLiveAt', size: 6 }, { name: 'upcomingProgramTitle', size: 6 }],
+      [{ name: 'upcomingProgramThumbnail', size: 6 }],
+      [{ name: 'offlineMessage', size: 12 }],
+    ],
+  });
 
   await store.set({ key: 'layoutVersion', value: LAYOUT_VERSION });
   strapi.log.info(`Newsroom admin layout applied (${LAYOUT_VERSION})`);

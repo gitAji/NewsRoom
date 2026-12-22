@@ -18,7 +18,15 @@ export interface NewsResultItem {
   isDuplicate: boolean;
 }
 
-const parser = new Parser({ timeout: FEED_TIMEOUT_MS });
+// Some sites (e.g. TechCrunch) return HTTP 403 to requests with no browser-like User-Agent.
+const parser = new Parser({
+  timeout: FEED_TIMEOUT_MS,
+  headers: {
+    'User-Agent':
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    Accept: 'application/rss+xml, application/xml, text/xml, */*',
+  },
+});
 
 async function fetchFeed(feedUrl: string, source: string, strapi: Core.Strapi): Promise<NewsResultItem[]> {
   try {

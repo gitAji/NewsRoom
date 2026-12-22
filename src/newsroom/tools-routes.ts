@@ -3,6 +3,7 @@ import { NEWS_CATEGORIES } from './news-sources';
 import { searchNews } from './news-search';
 import { createAiDraft } from './ai-draft';
 import { searchNewsroomArticles } from './newsroom-search';
+import { fetchArticleText } from './fetch-article';
 
 /** Reporters and editors can use the news-search tool; nobody else. */
 const ALLOWED_ROLES = ['strapi-super-admin', 'strapi-editor', 'strapi-author'];
@@ -61,6 +62,17 @@ async function handleCategories(ctx: any) {
   ctx.body = { data: NEWS_CATEGORIES.map(({ id, label }) => ({ id, label })) };
 }
 
+async function handlePreview(ctx: any) {
+  const { link } = (ctx.request.query || {}) as { link?: string };
+  if (!link) return ctx.badRequest('"link" is required');
+  try {
+    const text = await fetchArticleText(link, 6000);
+    ctx.body = { data: { text } };
+  } catch (err: any) {
+    ctx.badRequest(err?.message || 'Could not fetch that article');
+  }
+}
+
 async function handleSearchArticles(ctx: any) {
   const { query, from, to } = (ctx.request.query || {}) as { query?: string; from?: string; to?: string };
   try {
@@ -106,6 +118,12 @@ export function registerNewsSearchTool(strapi: Core.Strapi) {
         path: '/search-articles',
         handler: handleSearchArticles,
         config: { policies: ['admin::isAuthenticatedAdmin', FIND_ROLE_POLICY_UID] },
+      },
+      {
+        method: 'GET',
+        path: '/preview',
+        handler: handlePreview,
+        config: { policies: ['admin::isAuthenticatedAdmin', ROLE_POLICY_UID] },
       },
     ],
   } as any);

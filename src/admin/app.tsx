@@ -1,5 +1,6 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
 import logo from './extensions/logo.png';
+import favicon from './extensions/favicon.png';
 import { NewsroomPanel } from './newsroom/NewsroomPanel';
 import { Eye, Calendar, Search, ListSearch } from '@strapi/icons';
 
@@ -18,7 +19,7 @@ export default {
   config: {
     auth: { logo },
     menu: { logo },
-    head: { favicon: logo, title: 'Norge Tamil Newsroom' },
+    head: { favicon, title: 'Norge Tamil Newsroom' },
     locales: ['no'],
     theme: {
       light: { colors: { ...brand } },
